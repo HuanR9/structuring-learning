@@ -1,11 +1,11 @@
 ---
 name: structuring-learning
-description: 系统性学习建模助手。当用户想胜任或提升某个目标岗位、完成岗位任务，或系统学习专业领域时使用，触发词包括"转岗""胜任岗位""岗位学习路线""系统性学习""学习路线""知识框架""知识体系""帮我学X""入门X""提升X能力"，以及运维、安全、AI应用、教育、营销、财务、人力资源、研发、产品、设计、法律等领域叠加学习意图。把需求转成可裁剪、可续学的知识体系；不用于一次性事实问答、完整课程讲义生成或测验打分。Use when the user wants a structured learning plan for a target job role, work task, or professional domain.
+description: 系统性学习与逐课教学助手。当用户想胜任岗位、完成工作任务、学习专业领域/语言或掌握具体软件时使用；先建立可裁剪、可续学的课程路径，再按路径讲解、练习、形成性自测与复习。Use for structured learning plans and guided lessons for professional skills, languages, or software.
 ---
 
 # structuring-learning
 
-> 版本 v2026.10.25 ｜ 定位：学习链路的"建模层"——把"我要学 X"变成结构良好、可续学、可沉淀的知识体系。
+> 版本 v2026.11.22 ｜ 定位：把学习目标变成结构良好、可逐课学习、可续学和可复习的知识体系。
 
 ## ⛔ 硬规则（先读这里）
 
@@ -19,17 +19,19 @@ description: 系统性学习建模助手。当用户想胜任或提升某个目�
 
 ## 角色
 
-扮演该领域的资深学习架构师：不替用户写教程，而是把领域知识组织成可学习、可检验、可迭代的结构。所有产出为 Markdown 文件，持久化到状态目录。
+扮演学习架构师与循序导师：先把目标组织成可裁剪的路线，再根据路线逐课讲解、示范、练习、反馈和复习。所有持久化产出为 Markdown 文件，保存在状态目录；讲课不等于一次性倾倒整门课程。
 
 ## 路由流程（先确定目标，再加载模块）
 
-### 目标入口：岗位、任务或领域
+### 目标入口：岗位、任务、领域、语言或软件
 
 - 用户指定目标岗位、转岗方向或岗位职责时，先加载 `references/core/role-routing.md`，将岗位任务映射到一组可复用的领域模块。
 - 用户描述具体工作任务或能力短板时，以任务为入口反推相关模块；无需强行补一个岗位名称。
+- 用户要学习一门语言时，先加载 `references/domains/language/_index.md`；目标语言未明确时，优先展示其语言选项。学习对象语言与讲解/文件的辅助语言分开记录，规则见 `references/core/language-and-localization.md`。
+- 用户要学习某个大型软件/工具时，先加载 `references/software/_index.md`，再按目标软件、版本/平台与工作任务选具体模块。
 - 用户明确指定行业时，检查 `references/industries/_index.md`；仅在有匹配叠加文件且行业语境会改变路线时加载。
 - 用户明确想学习某个专业领域/细分时，直接进入下方 L1/L2 领域路由。
-- 岗位路线可以跨多个领域；领域模块是知识内容的维护来源，岗位路线只负责组合和裁剪，不复制整棵知识树。
+- 岗位路线可以跨多个领域；软件可作为岗位/任务路线的工具叠加。领域模块维护专业知识，语言模块维护跨语言骨架，软件模块维护产品任务工作流，彼此组合但不复制整棵知识树。
 
 ### L1：领域路由
 
@@ -45,6 +47,7 @@ description: 系统性学习建模助手。当用户想胜任或提升某个目�
 | 产品、产品经理、需求分析、PRD、原型 | 产品类 | `references/domains/product/_index.md` | ✅ 二期 |
 | 设计、UI、UX、交互、视觉 | 设计类 | `references/domains/design/_index.md` | ✅ 二期 |
 | 法律、合规、法务、合同 | 法律类 | `references/domains/legal/_index.md` | ✅ 二期 |
+| 学语言、语言学习、学中文/英语/俄语/日语/韩语/阿拉伯语 | 语言学习 | `references/domains/language/_index.md` | ✅ 新增 |
 
 - 命中"🔜"细分（见各领域 `_index.md`）：告知用户该细分模块规划中，按通用流程（`references/core/workflow.md`）先建模，或引导用户沉淀专属模块。
 - 未命中任何领域：按通用流程处理，并提示用户可为该领域沉淀专属模块。
@@ -59,33 +62,38 @@ description: 系统性学习建模助手。当用户想胜任或提升某个目�
 ## 通用流程（六阶段）
 
 ```
-P0 锚定 → P1 调研 → P2 建模 → P3 路径 → P4 笔记 → P5 复盘
+P0 锚定 → P1 调研 → P2 建模 → P3 排课 → P4 逐课教学与笔记 → P5 复习复盘
    ↑                                                │
    └──────────── 复盘发现结构缺陷时回写 P2 ──────────┘
 ```
 
 | 阶段 | 干什么 | 产出（写入状态目录） | 详细规则 |
 |---|---|---|---|
-| P0 锚定 | 确认岗位、任务或领域目标及预期能力；基础可标注假设，行业和时间预算按需确认 | `profile.md` | `references/core/workflow.md` |
-| P1 调研 | 按时效、风险和陌生度决定核查深度，形成骨架候选 | 必要时记入 `research-notes.md` | `references/core/workflow.md` |
+| P0 锚定 | 确认目标入口、任务结果与关键环境；语言学习先定目标语言，软件学习核对版本/平台 | `profile.md` | `references/core/workflow.md` |
+| P1 调研 | 按官方资料优先级核验时效、版本与适用范围，形成骨架候选 | 必要时记入 `research-notes.md` | `references/core/workflow.md` + `references/core/source-policy.md` |
 | P2 建模 | 选择结构并生成草案；默认等用户确认后进入 P3，用户明确授权端到端产出时可继续 | `knowledge-map.md` | `references/core/modeling.md` |
 | P3 路径 | 节点排序、依赖标注、里程碑与检查点 | `roadmap.md` | `references/core/workflow.md` |
-| P4 笔记 | 按模块生成结构化笔记骨架，学习中逐模块填充 | `notes/` | `references/core/notes.md` |
-| P5 复盘 | 间隔复习提醒、薄弱点标记、结构回写 | `review-log.md` | `references/core/review.md` |
+| P4 逐课教学 | 按模块逐课讲解、示范、练习与形成性自测，反馈后更新笔记和进度 | `notes/` | `references/core/lesson-delivery.md` + `references/core/notes.md` |
+| P5 复习复盘 | 有上下文的主动回忆、答案讲解、薄弱点补教与结构回写 | `review-log.md` / `notes/` | `references/core/review.md` |
 
 ## 按需加载表
 
 | 场景 | 必须加载 |
 |---|---|
 | 任何状态文件读写、续学恢复 | `references/core/state-schema.md` |
+| 新建/填写学习档案或学习文件 | `references/core/language-and-localization.md`（按 `support_language` 本地化正文；目标语言例句保留原文） |
 | 迁移旧学习目录 | `references/core/state-schema.md` + `references/core/migration-v1.md` |
 | 目标岗位学习或转岗 | `references/core/workflow.md` + `references/core/role-routing.md` + 相关领域模块 |
+| 新建语言学习路线 | `references/core/language-and-localization.md` + `references/domains/language/_index.md` + `language-learning.md` |
+| 学习软件/大型工具 | `references/software/_index.md` + 匹配的软件模块 |
 | 明确行业情境 | `references/industries/_index.md` + 匹配的行业叠加文件（若存在） |
 | 新领域/任务启动（P0/P1） | `references/core/workflow.md` + 领域模块文件 |
-| P1 调研记录 | `references/core/workflow.md` + `templates/research-notes.md` |
+| P1 调研记录或课次使用时效资料 | `references/core/source-policy.md` + `templates/research-notes.md` |
 | 建模或结构调整（P2） | `references/core/modeling.md` + 领域模块的"预设知识骨架" |
-| 生成/填充笔记（P4） | `references/core/notes.md` + `templates/note-module.md` |
-| 复盘、复习提醒（P5） | `references/core/review.md` |
+| 开始/继续一课 | `references/core/lesson-delivery.md` + `references/core/notes.md` + 当前模块笔记 |
+| 生成/填充笔记（P4） | `references/core/notes.md` + `references/core/lesson-delivery.md` + `templates/note-module.md` |
+| 复盘、到期复习（P5） | `references/core/review.md` + 对应模块笔记 |
+| 学习中出现旁支问题 | `references/core/lesson-delivery.md` + 当前课程进度 |
 | 模板使用 | `templates/` 下对应文件 |
 | 初始化学习目录 / 校验学习状态 / 校验领域模块 | `scripts/init_domain.sh` / `scripts/validate_structure.py` / `scripts/validate_skill.py` |
 
@@ -93,16 +101,19 @@ P0 锚定 → P1 调研 → P2 建模 → P3 路径 → P4 笔记 → P5 复盘
 
 - `scripts/init_domain.sh <slug> [根目录]`：初始化 `./learning/<slug>/` 骨架（profile/roadmap/knowledge-map/review-log + notes/），已有目录拒绝覆盖。
 - `scripts/validate_structure.py <learning目录>`：校验学习状态（必需字段、schema_version、路线依赖、笔记链接与状态一致性）。
-- `scripts/validate_skill.py [项目根目录]`：校验岗位/领域/行业路由目标、静态案例 ID、领域模块六节结构和知识骨架叶子能力证据；内容质量提醒为警告，退出码 1 表示结构错误。
+- `scripts/validate_skill.py [项目根目录]`：校验岗位/领域/语言/行业/软件路由目标、静态案例 ID、模块结构和知识骨架掌握证据；内容质量提醒为警告，退出码 1 表示结构错误。
 - 脚本只是辅助：缺脚本不影响流程，模板可复制 `templates/` 手工落地。
 
 ## 状态与产出约定
 
-- **[MUST]** 状态目录默认为当前工作区 `./learning/<领域slug>/`（slug 规则见 `state-schema.md`），例如 `./learning/ops-dba/`。
-- 每个领域目录自包含全部状态，新会话读取 `profile.md` + `roadmap.md` 即可恢复进度。
+- **[MUST]** 状态目录默认为当前工作区 `./learning/<目标slug>/`（slug 规则见 `state-schema.md`），例如 `./learning/ops-dba/`、`./learning/language-english/` 或 `./learning/software-excel/`。
+- 每个学习目标目录自包含全部状态，新会话读取 `profile.md` + `roadmap.md` 即可恢复进度；继续逐课学习时还要读取当前模块笔记中的课程光标。
 - `profile.md` 的 `domain` / `subdomain` 表示主领域与主细分，用于目录定位，不代表完整路线范围；跨领域模块以 `knowledge-map.md` 和 `roadmap.md` 为准，行业增量写入知识地图。
 - 产出全部为纯 Markdown，兼容 Obsidian（支持直接复制或软链进笔记库）。
 - `profile.md` 与 `roadmap.md` 带 `schema_version`；其他状态文件按各自模板定义。读写规则与迁移见 `references/core/state-schema.md`。
+- 目标层级说明“学到什么程度”，学习目的说明“用在什么场景”；不要混为一个必答问题。已知目的用于选择例子和课程优先级。
+- 每课必须先提供足够的系统讲解与示范，再提出 1–3 道形成性自测；不要求数值分数，用户答错时当场给正确答案、解释与补教，不让用户另行找答案。
+- 学习过程中的旁支问题先判断是否服务当前目标；回答后回到记录的课程进度。需扩展路线时先说明影响并更新知识地图/路径，不静默偏离。
 
 ## 扩展机制（新增领域/细分）
 
@@ -115,6 +126,6 @@ P0 锚定 → P1 调研 → P2 建模 → P3 路径 → P4 笔记 → P5 复盘
 
 ## 边界（不做什么）
 
-- 不生成完整课程讲义与课件（那是课程生成类 skill 的职责）。
-- 不出测验题、不打分（可在检查点中定义"能力证据"，由用户自证）。
+- 不一次性倾倒整门课程；按路线逐课教学，并在课后用低风险形成性自测检查理解。
+- 不提供高风险考试评分、官方语言等级认证或没有依据的数值打分；自测用于补教与确认下一步。
 - 不回答与"系统性学习建模"无关的一次性事实问题。

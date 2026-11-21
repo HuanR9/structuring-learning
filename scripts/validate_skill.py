@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验 Skill 的岗位/领域/行业路由、静态案例引用、模块结构和知识骨架掌握证据。
+"""校验 Skill 的岗位/领域/语言/行业/软件路由、静态案例引用、模块结构和掌握证据。
 
 用法: validate_skill.py [项目根目录，默认当前目录]
 退出码: 0=结构通过（允许内容警告），1=有结构错误
@@ -85,6 +85,8 @@ def main() -> int:
     role_routes_file = root / "references/core/role-routing.md"
     industries_root = root / "references/industries"
     industry_index = industries_root / "_index.md"
+    software_root = root / "references/software"
+    software_index = software_root / "_index.md"
     routing_evals = root / "docs/evals/role-routing.md"
     if not skill_file.is_file():
         errors.append("缺少 SKILL.md")
@@ -94,6 +96,8 @@ def main() -> int:
         errors.append("缺少 references/core/role-routing.md")
     if not industry_index.is_file():
         errors.append("缺少 references/industries/_index.md")
+    if not software_index.is_file():
+        errors.append("缺少 references/software/_index.md")
     if not routing_evals.is_file():
         errors.append("缺少 docs/evals/role-routing.md")
     if errors:
@@ -109,11 +113,12 @@ def main() -> int:
         if not (root / route).is_file():
             errors.append(f"SKILL.md: L1 路由目标不存在: {route}")
 
-    routing_docs = [role_routes_file, industry_index, routing_evals]
+    routing_docs = [role_routes_file, industry_index, routing_evals, software_index]
     routing_docs.extend(path for path in industries_root.glob("*.md") if path.name != "_index.md")
+    routing_docs.extend(path for path in software_root.glob("*.md") if path.name != "_index.md")
     for doc in routing_docs:
         text = doc.read_text(encoding="utf-8")
-        for route in re.findall(r"`((?:references/(?:domains|industries)/)[^`]+\.md)`", text):
+        for route in re.findall(r"`((?:references/(?:domains|industries|software)/)[^`]+\.md)`", text):
             if not (root / route).is_file():
                 errors.append(f"{doc}: 路由目标不存在: {route}")
 
@@ -127,6 +132,29 @@ def main() -> int:
         errors.append(f"{routing_evals}: 静态路由案例少于 5 个")
     if len(case_ids) != len(set(case_ids)):
         errors.append(f"{routing_evals}: 静态路由案例 ID 重复")
+    software_modules = set()
+    for line_number, line in enumerate(software_index.read_text(encoding="utf-8").splitlines(), 1):
+        if "|" not in line:
+            continue
+        cells = split_cells(line)
+        if len(cells) < 3:
+            continue
+        file_match = re.fullmatch(r"`([^`]+\.md)`", cells[2])
+        if not file_match:
+            continue
+        module_name = file_match.group(1)
+        module_path = software_root / module_name
+        if not module_path.is_file():
+            errors.append(f"{software_index}:{line_number}: 软件模块不存在: {module_name}")
+            continue
+        if module_name in software_modules:
+            errors.append(f"{software_index}:{line_number}: 软件模块重复: {module_name}")
+        software_modules.add(module_name)
+        check_module(module_path, errors, warns)
+
+    for module_path in sorted(software_root.glob("*.md")):
+        if module_path.name != "_index.md" and module_path.name not in software_modules:
+            warns.append(f"{module_path}: 软件模块未在 _index.md 中注册")
 
     indexes = sorted(domains_root.glob("*/_index.md"))
     for index in indexes:
