@@ -10,8 +10,8 @@
 |---|---|---|
 | `🔲 未开始` | `planned` | 只有空骨架，尚未开始学习 |
 | `🔵 进行中` | `learning` | 正在学习或已经填入学习记录 |
-| `✅ 已完成` | `done` 或 `mastered` | 已完成但仍在复习用 `done`；完成全部复习轮次用 `mastered` |
-| `⚠️ 需复习` | `review` | 已到复习日期或上次复习未通过 |
+| `✅ 已完成` | `done` 或 `mastered` | 已完成但仍在复习用 `done`（例行复习日期到来不降级）；完成全部复习轮次用 `mastered` |
+| `⚠️ 需复习` | `review` | 复习发现实质缺口，需要补教或重试 |
 | `⏭️ 跳过` | 可无笔记 | 路线表为权威来源；保留既有笔记时不要求更改正文 |
 
 旧笔记一律标成 `learning` 的情况，不应机械批量改名：先根据路线表和笔记内容判断；空骨架且路线为未开始时改为 `planned`，真实进行中的笔记保留 `learning`。
@@ -34,8 +34,8 @@ review_stage: 1
 - 确认路线表中的笔记链接、文件序号及模块状态相符。
 - 对照 `references/core/review.md` 修正到期复习项。
 
-迁移完成后运行：
+迁移完成后在用户工作区运行（`<skill_dir>` 为本 skill 的安装目录）：
 
 ```bash
-scripts/validate_structure.py ./learning/<领域slug>
+<skill_dir>/scripts/validate_structure.py ./learning/<领域slug>
 ```

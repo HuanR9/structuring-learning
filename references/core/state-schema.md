@@ -43,9 +43,11 @@
 | `support_language` | 讲解与文件正文的辅助语言；语言学习默认当前对话语言，可由用户指定 |
 | `learning_purpose` | 学习用途/真实场景；可选，不等同目标层级 |
 | `software_product` / `software_version` / `software_platform` | 软件路线的产品与环境；未知版本可按明确标注的假设处理 |
+| `primary_version` / `comparison_versions` / `version_purpose` | 多版本技术路线的主版本、对照/目标版本与学习目的（日常运维/对比理解/迁移或升级）；单版本路线可省略，规则见 `references/core/versioned-learning.md` |
 | `goal_level` | `aware`（了解）/ `usable`（能用）/ `master`（精通） |
 | `baseline` | 现有基础描述 |
-| `time_budget` | 每周可投入时长 |
+| `time_budget` | 每周可投入时长；可选，未提供时写 `未提供` 或省略，不估算周期 |
+| `review_session_limit` | 单次复习容量上限（如 `3 张卡 / 20 分钟`）；可选，省略时按 `references/core/review.md` 默认上限执行 |
 | `jurisdiction` | 法律、监管等强辖区差异主题的适用国家/地区；其他主题可省略 |
 | `created` / `updated` | 日期（YYYY-MM-DD） |
 
@@ -55,12 +57,13 @@
 
 ### roadmap.md（模块状态表）
 
-- 每个模块一行：`| 模块 | 前置 | 状态 | 掌握证据 | 笔记链接 |`
-- `前置` 填 `无` 或逗号分隔的模块编号（如 `#1, #2`）；依赖必须指向存在的模块，且不能形成循环。
-- 状态枚举：`🔲 未开始` / `🔵 进行中` / `✅ 已完成` / `⚠️ 需复习` / `⏭️ 跳过`
+- 每个模块一行（共 6 列，表头首列固定为 `#`）：`| # | 模块 | 前置 | 状态 | 掌握证据 | 笔记 |`
+- `前置` 填 `无`（本地化可写 `None` / `N/A`）或模块编号列表/范围（如 `#1, #2`、`#1–#3`）；依赖必须指向存在的模块，且不能形成循环。
+- 状态枚举（以图标作为机器可读前缀，后面可留空或接任意 `support_language` 标签）：`🔲 未开始` / `🔵 进行中` / `✅ 已完成` / `⚠️ 需复习` / `⏭️ 跳过`
 - **roadmap.md 是进度的唯一权威来源**，任何进度变化必须更新它，不得只在对话中口头记录。
 - 笔记状态与路线表映射：`planned` → `🔲`；`learning` → `🔵`；`done` 与 `mastered` → `✅`；`review` → `⚠️`。路线表为权威来源，笔记状态是同步副本；`⏭️` 模块不要求保留笔记。
-- `done` / `review` 笔记用 `review_stage` 记录复习轮次；`passes_in_stage` 是旧版可选字段，新建笔记不需要它。
+- **`✅ 已完成` 不因例行复习日期到来而降级**：`review_due` 到期时仍保持 `done` / `✅` 并进入复习队列；只有复习中发现需补教的实质缺口时，才改为 `review` / `⚠️`。
+- `done` / `review` 笔记用 `review_stage`（1–4）记录复习轮次；`planned` / `learning` 阶段可填 `null` 或省略；`passes_in_stage` 是旧版可选字段，新建笔记不需要它。
 
 ## 一致性规则 [MUST]
 

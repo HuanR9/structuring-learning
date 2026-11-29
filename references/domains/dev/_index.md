@@ -8,14 +8,13 @@
 
 | 触发词 | 细分 | 模块文件 | 状态 |
 |---|---|---|---|
-| 后端、服务端、Java、Go、Python 后端、接口、微服务 | 后端研发 | `backend.md` | ✅ 二期 |
-| 前端、Vue、React、TypeScript、页面 | 前端研发 | `frontend.md` | ✅ 二期 |
-| 客户端、iOS、Android、Flutter、小程序 | 移动研发 | `mobile.md` | ✅ 二期 |
-| 测试、QA、自动化测试、性能测试 | 测试工程 | `qa.md` | ✅ 二期 |
-| 架构、架构师、系统设计 | 架构设计 | `architecture.md` | ✅ 二期 |
-| AI 应用、LLM 应用、大模型应用、RAG、智能体开发、Agent 工程 | AI 应用工程 | `ai-engineering.md` | ✅ 新增 |
+| 后端、服务端、Java、Go、Python 后端、接口、微服务 | 后端研发 | `backend.md` | ✅ |
+| 前端、Vue、React、TypeScript、页面 | 前端研发 | `frontend.md` | ✅ |
+| 客户端、iOS、Android、Flutter、小程序 | 移动研发 | `mobile.md` | ✅ |
+| 测试、QA、自动化测试、性能测试 | 测试工程 | `qa.md` | ✅ |
+| 架构、架构师、系统设计 | 架构设计 | `architecture.md` | ✅ |
+| AI 应用、LLM 应用、大模型应用、RAG、智能体开发、Agent 工程 | AI 应用工程 | `ai-engineering.md` | ✅ |
 
-- 命中 🔜 细分：按 `references/core/workflow.md` 通用流程建模，并提示用户可沉淀为该细分模块。
 - 用户目标跨多个细分（如"学编程"无细分）：先用本文件给出细分全景，引导用户选一个主攻方向（通常建议先定语言与岗位方向），不要全铺。
 
 ## 通用信源（研发类共享）

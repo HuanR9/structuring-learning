@@ -13,7 +13,7 @@ software_version: "<版本/订阅版；未知时标注假设>"
 software_platform: "<Windows/macOS/Web/移动端等；不适用时写不适用>"
 goal_level: "<aware|usable|master>"
 baseline: "<现有基础一句话>"
-time_budget: "<每周可投入时长>"
+time_budget: "<每周可投入时长；未提供写未提供>"
 jurisdiction: "<仅法律/监管等相关主题填写；不适用则写不适用>"
 created: "YYYY-MM-DD"
 updated: "YYYY-MM-DD"
@@ -21,11 +21,11 @@ updated: "YYYY-MM-DD"
 
 # 学习者档案：<岗位 / 任务 / 领域目标>
 
-> `domain` / `subdomain` 填主领域和主细分，用于目录定位；跨领域模块范围以知识地图和学习路径为准。
+> `domain` / `subdomain` 填主领域和主细分，用于目录定位；跨领域模块范围以知识地图和学习路径为准。多版本路线可按需在 frontmatter 增补 `primary_version` / `comparison_versions` / `version_purpose`；自定义单次复习负荷可增补 `review_session_limit`。
 
 ## 目标
 
-- 目标入口：<岗位 / 工作任务 / 专业领域>
+- 目标入口：<岗位 / 工作任务 / 专业领域 / 语言 / 软件>
 - 学习目的或使用场景：<已知则记录；会改变路线时再追问>
 - 目标岗位或岗位族：<目标或不适用>
 - 目标行业/业务情境：<会改变能力要求时填写，否则不适用>

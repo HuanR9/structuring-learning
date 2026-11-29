@@ -8,11 +8,12 @@
 
 | 触发词 | 细分 | 模块文件 | 状态 |
 |---|---|---|---|
-| 应用安全、AppSec、安全编码、威胁建模、Web 安全、API 安全 | 应用安全 | `application-security.md` | ✅ 新增 |
-| 云安全、容器安全、Kubernetes 安全、云配置、云 IAM | 云与容器安全 | `cloud-security.md` | ✅ 新增 |
-| 安全运营、SOC、威胁检测、安全事件、事件响应、应急响应 | 安全运营与事件响应 | `security-operations.md` | ✅ 新增 |
+| 应用安全、AppSec、安全编码、威胁建模、Web 安全、API 安全 | 应用安全 | `application-security.md` | ✅ |
+| 云安全、容器安全、Kubernetes 安全、云配置、云 IAM | 云与容器安全 | `cloud-security.md` | ✅ |
+| 安全运营、SOC、威胁检测、安全事件、事件响应、应急响应 | 安全运营与事件响应 | `security-operations.md` | ✅ |
 
 - 用户只说“网络安全”或“信息安全”时，先展示三条细分主线并询问其目标；若目标明确，直接选主模块并关联必要前置。
+- **AI 安全 / 模型安全路由**：本领域暂未拆分独立 AI 安全子模块——应用层提示注入、工具越权、RAG 投毒与输出校验组合 `application-security.md` 与 `references/domains/dev/ai-engineering.md`；云端推理部署、模型资产权限与隔离关联 `cloud-security.md`；威胁检测与事件处置关联 `security-operations.md`；若目标偏向模型训练/对齐研究，按通用流程建模。
 - 边界提示：系统运维/网络运维/云原生关注可用性与交付，安全模块关注威胁、控制与风险；法律数据合规关注法定义务和合规流程，安全类不替代法律意见。
 - 实践原则：只在授权的靶场、隔离环境或桌面推演中验证；不得把生产系统或未授权目标作为练习场。高影响操作先做范围、回滚和授权确认。
 

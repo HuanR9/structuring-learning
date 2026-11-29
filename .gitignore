@@ -6,6 +6,9 @@
 __pycache__/
 *.py[cod]
 
+# Local learning state (should live in user workspace, never committed to skill repo)
+/learning/
+
 # Local editor and environment files
 .idea/
 .vscode/
