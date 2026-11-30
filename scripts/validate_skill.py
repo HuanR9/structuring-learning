@@ -22,7 +22,9 @@ DOMAIN_SECTIONS = (
 # 软件模块按产品任务、版本和平台组织：①② 可自定义，后四节必须存在。
 SOFTWARE_SECTIONS = DOMAIN_SECTIONS[2:]
 INDUSTRY_SECTIONS = ("适用范围", "组合现有专业模块", "信源与时效", "情境限制")
-EVIDENCE_HINTS = re.compile(r"(?:^|[；，：。—(（])\s*(?:能(?:够)?|可以|可独立|可用|会)(?:[，：；、\s]|[\u4e00-\u9fff])")
+EVIDENCE_HINTS = re.compile(
+    r"(?:^|[；，：。—(（])\s*(?:能(?!力|耗|源)(?:够)?|可以|可独立|可用|会(?!计|议|员))(?:[，：；、\s]|[\u4e00-\u9fff])"
+)
 TREE_BRANCH = re.compile(r"^((?:(?:│   )|(?:    ))*)(?:├──|└──)\s*(.+)$")
 PATH_REF = re.compile(r"`((?:references|templates|scripts|docs)/[^`\s]+)`")
 TRIGGER_SPLIT = re.compile(r"[、，,/]")

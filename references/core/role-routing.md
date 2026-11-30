@@ -25,11 +25,14 @@
 | UI/UX 设计师 | `references/domains/design/ui-ux.md` | `references/domains/design/design-system.md`、`references/domains/design/visual.md`、`references/domains/product/pm.md` |
 | 教师 / 教学岗位 | `references/domains/education/teaching-assessment.md` | 课程或单元设计是目标时加入 `references/domains/education/instructional-design.md` |
 | 教学设计师 / 课程设计师 | `references/domains/education/instructional-design.md` | 教学实施与评估是目标时加入 `references/domains/education/teaching-assessment.md`；企业培训可加入 `references/domains/people/people-development.md` |
-| 市场营销人员 | `references/domains/marketing-sales/marketing.md` | `references/domains/product/growth.md`、`references/domains/product/data.md` |
+| 市场营销人员 | `references/domains/marketing-sales/marketing.md` | `references/domains/product/growth.md`、`references/domains/data/analytics.md` |
 | 销售 / 商务拓展 | `references/domains/marketing-sales/sales.md` | `references/domains/marketing-sales/marketing.md`、`references/domains/product/b-end.md` |
 | 会计 / 财务报告岗位 | `references/domains/finance/accounting.md` | 数据隐私或跨境报告是实际职责时再关联 `references/domains/legal/data-compliance.md`；税务和审计要求按司法辖区补充核查 |
-| 财务分析 / FP&A | `references/domains/finance/financial-analysis.md` | `references/domains/finance/accounting.md`、`references/domains/product/data.md` |
-| 数据分析师 | `references/domains/product/data.md` | `references/domains/finance/financial-analysis.md`、`references/domains/product/pm.md`；依分析对象选择 |
+| 财务分析 / FP&A | `references/domains/finance/financial-analysis.md` | `references/domains/finance/accounting.md`、`references/domains/data/analytics.md` |
+| 数据分析师 | `references/domains/data/analytics.md` | 互联网产品埋点/实验加 `references/domains/product/data.md`；管道需求加 `references/domains/data/data-engineering.md`；经营分析加 `references/domains/finance/financial-analysis.md` |
+| 数据工程师 | `references/domains/data/data-engineering.md` | `references/domains/ops/dba.md`、`references/domains/dev/backend.md`、`references/domains/ops/cloud-native.md` |
+| 项目经理 / 交付经理 | `references/domains/management/project-management.md` | `references/domains/management/team-management.md`、`references/domains/product/pm.md` |
+| 一线管理者 / 技术经理 | `references/domains/management/team-management.md` | `references/domains/management/project-management.md`、`references/domains/people/people-development.md`；用工规则关联 `references/domains/legal/labor.md` |
 | 招聘 / 人才获取岗位 | `references/domains/people/talent-acquisition.md` | `references/domains/people/people-development.md`；用工规则关联 `references/domains/legal/labor.md` |
 | 人才发展 / 组织发展岗位 | `references/domains/people/people-development.md` | `references/domains/education/instructional-design.md`；用工规则关联 `references/domains/legal/labor.md` |
 | 法务 / 合规岗位 | 按目标从 `references/domains/legal/_index.md` 选择细分 | 需要时加入 `references/domains/security/application-security.md` 或 `references/domains/finance/accounting.md` |

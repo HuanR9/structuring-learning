@@ -12,16 +12,16 @@
 
 | 路线部分 | 可复用模块 | 何时纳入 |
 |---|---|---|
-| 核心分析能力 | `references/domains/product/data.md` | 生产数据清洗、指标口径、分析与沟通 |
+| 核心分析能力 | `references/domains/data/analytics.md` | 生产数据清洗、指标口径、诊断分析与管理沟通 |
 | 成本与经营判断 | `references/domains/finance/financial-analysis.md` | 目标涉及产能成本、预算差异、库存或经营表现 |
-| 数据系统实现 | `references/domains/dev/backend.md`、`references/domains/ops/cloud-native.md` | 目标包含数据服务、采集管道或平台部署；按实际技术栈选择 |
+| 数据系统实现 | `references/domains/data/data-engineering.md`、`references/domains/dev/backend.md`、`references/domains/ops/cloud-native.md` | 目标包含数仓、采集管道或平台部署；按实际技术栈选择 |
 | 工厂网络与运营风险 | `references/domains/ops/network.md`、`references/domains/security/security-operations.md` | 目标需要理解 IT/OT 数据交换、监测或风险边界；不据此授权生产环境操作 |
 
 目前项目没有专门的 OT 安全或制造工艺模块。若学习目标触及这些主题，应明确该覆盖缺口，引用适用的官方资料，并避免将通用安全模块描述成完整 OT 专业训练。
 
 ## 行业学习增量
 
-将下面的主题作为 `product/data.md` 的情境裁剪项，而非岗位通用要求：
+将下面的主题作为 `references/domains/data/analytics.md` 的情境裁剪项，而非岗位通用要求：
 
 1. **生产流程与分析对象**：识别离散制造或流程制造的差异；画出订单、工序、设备、质量检验和交付之间的关系。
 2. **系统与数据来源**：按目标现场了解 ERP、MES、设备/控制系统、质量系统或历史数据库的职责与数据边界；不假设每家工厂都有相同系统组合。

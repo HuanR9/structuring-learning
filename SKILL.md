@@ -42,11 +42,13 @@ description: 系统性学习与逐课教学助手。当用户想胜任岗位、�
 | 运维、DBA、数据库、MySQL、PostgreSQL、Redis、SRE、Linux、网络、K8s、容器、Docker、云原生 | 运维类 | `references/domains/ops/_index.md` | ✅ |
 | 安全、信息安全、网络安全、应用安全、AppSec、云安全、安全运营、SOC、事件响应、应急响应、AI安全、模型安全 | 安全类 | `references/domains/security/_index.md` | ✅ |
 | 研发、编程、后端、前端、移动、iOS、Android、Flutter、测试、QA、架构、Java、Go、Python、CI/CD、应用流水线、AI应用、大模型、LLM、RAG、智能体开发 | 研发类 | `references/domains/dev/_index.md` | ✅ |
+| 数据分析、商业分析、BI、可视化、看板、数据工程、数仓、ETL、ELT、数据管道、湖仓、Spark、Flink | 数据类 | `references/domains/data/_index.md` | ✅ |
+| 管理、项目管理、项目经理、PMO、排期、WBS、敏捷、Scrum、团队管理、一线管理、技术管理、带团队、1-on-1、委派 | 管理与项目类 | `references/domains/management/_index.md` | ✅ |
 | 教育、教学、教师、课程设计、教学设计、培训、教育评估 | 教育与培训类 | `references/domains/education/_index.md` | ✅ |
 | 营销、市场营销、品牌、内容营销、数字营销、销售、商务拓展 | 市场与销售类 | `references/domains/marketing-sales/_index.md` | ✅ |
 | 财务、会计、财报、财务分析、企业财务、预算管理 | 财务与会计类 | `references/domains/finance/_index.md` | ✅ |
 | 人力资源、HR、招聘、人才发展、绩效管理、组织发展 | 人力资源与组织类 | `references/domains/people/_index.md` | ✅ |
-| 产品、产品经理、B端、SaaS、数据分析、埋点、增长、需求分析、PRD、原型 | 产品类 | `references/domains/product/_index.md` | ✅ |
+| 产品、产品经理、B端、SaaS、产品数据分析、埋点、增长、需求分析、PRD、原型 | 产品类 | `references/domains/product/_index.md` | ✅ |
 | 设计、UI、UX、交互、视觉、动效、动画、设计系统、组件库 | 设计类 | `references/domains/design/_index.md` | ✅ |
 | 法律、合规、法务、合同、劳动用工、数据合规、隐私、公司法、投融资 | 法律类 | `references/domains/legal/_index.md` | ✅ |
 | 学语言、语言学习、学中文/英语/俄语/日语/韩语/阿拉伯语 | 语言学习 | `references/domains/language/_index.md` | ✅ 试点 |

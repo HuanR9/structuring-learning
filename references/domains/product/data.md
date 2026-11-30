@@ -8,7 +8,7 @@
 
 ## ② 细分路由
 
-本模块即最小细分单位，不再下分。重点是测量、分析和推断；渠道运营、触达策略与增长实验执行以 `growth.md` 为主，避免重复堆叠相同的增长方法。
+本模块聚焦互联网产品的事件埋点、漏斗留存、A/B 实验与增长测量。跨行业通用商业分析、SQL 取数与 BI 看板治理转 `references/domains/data/analytics.md`；数仓与 ETL 管道转 `references/domains/data/data-engineering.md`；渠道触达与增长实验执行以 `growth.md` 为主，避免重复堆叠相同的增长方法。
 
 ## ③ 预设知识骨架
 

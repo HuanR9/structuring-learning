@@ -8,7 +8,7 @@
 
 ## ② 细分路由
 
-本模块即最小细分单位，不再下分。
+本模块聚焦产品内的增长模型、激活留存干预与实验循环。L2 获客渠道仅覆盖产品可测增长杠杆与归因实验；品牌定位、内容营销与完整广告媒介策略转 `references/domains/marketing-sales/marketing.md`；指标底层口径与统计推断转 `data.md` 或 `references/domains/data/analytics.md`。
 
 ## ③ 预设知识骨架
 
