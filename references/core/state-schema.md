@@ -48,6 +48,7 @@
 | `baseline` | 现有基础描述 |
 | `time_budget` | 每周可投入时长；可选，未提供时写 `未提供` 或省略，不估算周期 |
 | `review_session_limit` | 单次复习容量上限（如 `3 张卡 / 20 分钟`）；可选，省略时按 `references/core/review.md` 默认上限执行 |
+| `lesson_pacing` | 课次交互节奏：`auto`（默认，按课型自适应）/ `two-step`（固定两轮：先学练再自测）/ `single-step`（固定单轮）；可选，规则见 `references/core/lesson-delivery.md` |
 | `jurisdiction` | 法律、监管等强辖区差异主题的适用国家/地区；其他主题可省略 |
 | `created` / `updated` | 日期（YYYY-MM-DD） |
 
@@ -62,8 +63,8 @@
 - 状态枚举（以图标作为机器可读前缀，后面可留空或接任意 `support_language` 标签）：`🔲 未开始` / `🔵 进行中` / `✅ 已完成` / `⚠️ 需复习` / `⏭️ 跳过`
 - **roadmap.md 是进度的唯一权威来源**，任何进度变化必须更新它，不得只在对话中口头记录。
 - 笔记状态与路线表映射：`planned` → `🔲`；`learning` → `🔵`；`done` 与 `mastered` → `✅`；`review` → `⚠️`。路线表为权威来源，笔记状态是同步副本；`⏭️` 模块不要求保留笔记。
-- **`✅ 已完成` 不因例行复习日期到来而降级**：`review_due` 到期时仍保持 `done` / `✅` 并进入复习队列；只有复习中发现需补教的实质缺口时，才改为 `review` / `⚠️`。
-- `done` / `review` 笔记用 `review_stage`（1–4）记录复习轮次；`planned` / `learning` 阶段可填 `null` 或省略；`passes_in_stage` 是旧版可选字段，新建笔记不需要它。
+- **`✅ 已完成` 不因例行复习日期到来而降级**：`review_due` 到期时仍保持 `done` / `✅` 并进入复习队列；因单次容量上限顺延也不降级；只有复习中发现需补教的实质缺口时，才改为 `review` / `⚠️`。
+- `done` / `review` 笔记的 frontmatter 用 `review_stage`（1–4）与 `review_due` 记录**模块级**复习轮次与下一次复习槽；模块内各张卡片的通过/需补测/顺延状态记在 `## 复习卡片` 的卡片条目上，全部卡片通过当前轮次才推进 `review_stage`。`planned` / `learning` 阶段可填 `null` 或省略；`passes_in_stage` 是旧版可选字段，新建笔记不需要它。
 
 ## 一致性规则 [MUST]
 

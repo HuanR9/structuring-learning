@@ -16,13 +16,14 @@ CURRENT_SCHEMA = 1
 VALID_NOTE_STATUS = {"planned", "learning", "done", "review", "mastered"}
 GOAL_LEVELS = {"aware", "usable", "master"}
 GOAL_ENTRIES = {"role", "task", "domain", "language", "software"}
+LESSON_PACINGS = {"auto", "two-step", "single-step"}
 PROFILE_REQUIRED = ("domain", "subdomain", "goal_level", "baseline", "created", "updated")
 # 可选字段：缺省可以；一旦出现就不能保留模板占位符（不适用时写“不适用”，未知时写“未提供”或标注假设）。
 PROFILE_OPTIONAL = (
     "goal_entry", "target_role", "industry_context", "study_language", "support_language",
     "learning_purpose", "software_product", "software_version", "software_platform",
     "time_budget", "jurisdiction", "primary_version", "comparison_versions",
-    "version_purpose", "review_session_limit",
+    "version_purpose", "review_session_limit", "lesson_pacing",
 )
 NULL_VALUES = {"", "null", "~"}
 NONE_DEPENDENCIES = {"无", "none", "n/a", "na", "-", "—", "不适用"}
@@ -218,6 +219,9 @@ def check_profile(path: Path, errors: list, warns: list) -> None:
     limit = fm.get("review_session_limit")
     if limit and not is_placeholder(limit) and not re.search(r"\d", limit):
         warns.append(f"profile.md: review_session_limit 建议写成可执行的数量或时长（如“3 张卡/20 分钟”），当前为 '{limit}'")
+    pacing = fm.get("lesson_pacing")
+    if pacing and not is_placeholder(pacing) and pacing not in LESSON_PACINGS:
+        errors.append(f"profile.md: 非法 lesson_pacing '{pacing}'（合法: {'/'.join(sorted(LESSON_PACINGS))}）")
     for field in ("created", "updated"):
         value = fm.get(field)
         if value and not is_placeholder(value) and not valid_date(value):
@@ -370,12 +374,14 @@ def check_research_notes(path: Path, errors: list, warns: list) -> None:
 
 def check_notes(root: Path, errors: list, warns: list, roadmap_rows: list) -> None:
     notes_dir = root / "notes"
+    started_rows = [row for row in roadmap_rows if row["status"] in ("🔵", "✅", "⚠️")]
     if not notes_dir.is_dir():
-        warns.append("缺少 notes/ 目录（P4 未开始可忽略）")
+        if started_rows:
+            warns.append("存在已开始/完成的模块，但缺少 notes/ 目录")
         return
     notes = {p.relative_to(root).as_posix(): p for p in sorted(notes_dir.glob("*.md"))}
     stems = {p.stem for p in notes.values()}
-    roadmap_by_note, unstarted_missing = {}, []
+    roadmap_by_note = {}
     for row in roadmap_rows:
         if not row["note"]:
             continue
@@ -386,13 +392,9 @@ def check_notes(root: Path, errors: list, warns: list, roadmap_rows: list) -> No
             )
             continue
         roadmap_by_note[row["note"]] = row
-        if row["note"] not in notes:
-            if row["status"] in ("🔲", "⏭️"):
-                unstarted_missing.append(f"#{row['number']}")
-            else:
-                warns.append(f"roadmap.md 第{row['line']}行: 笔记链接不存在: {row['note']}")
-    if unstarted_missing:
-        warns.append(f"{len(unstarted_missing)} 个未开始/跳过模块尚未创建笔记（{', '.join(unstarted_missing)}）；按需创建时可忽略")
+        if row["note"] not in notes and row["status"] not in ("🔲", "⏭️"):
+            warns.append(f"roadmap.md 第{row['line']}行: 已开始/完成模块的笔记文件不存在: {row['note']}")
+    planned_stems = {Path(rel).stem for rel, row in roadmap_by_note.items() if row["status"] == "🔲"}
 
     for relative, p in notes.items():
         if not re.match(r"^\d{2,}-", p.stem):
@@ -458,9 +460,11 @@ def check_notes(root: Path, errors: list, warns: list, roadmap_rows: list) -> No
             if suffix and suffix != ".md":
                 continue
             if target.startswith("notes/"):
-                if note_relpath(target) not in notes:
-                    warns.append(f"{relative}: 双链目标不存在: {note_relpath(target)}")
-            elif re.match(r"^\d{2,}-", Path(target).name) and Path(target).stem not in stems:
+                rel_target = note_relpath(target)
+                planned_row = roadmap_by_note.get(rel_target)
+                if rel_target not in notes and not (planned_row and planned_row["status"] == "🔲"):
+                    warns.append(f"{relative}: 双链目标不存在: {rel_target}")
+            elif re.match(r"^\d{2,}-", Path(target).name) and Path(target).stem not in stems and Path(target).stem not in planned_stems:
                 warns.append(f"{relative}: 双链目标不存在: {target}（建议统一写成 [[notes/<序号>-<模块slug>]]）")
 
 

@@ -21,7 +21,7 @@ updated: "YYYY-MM-DD"
 
 # 学习者档案：<岗位 / 任务 / 领域目标>
 
-> `domain` / `subdomain` 填主领域和主细分，用于目录定位；跨领域模块范围以知识地图和学习路径为准。多版本路线可按需在 frontmatter 增补 `primary_version` / `comparison_versions` / `version_purpose`；自定义单次复习负荷可增补 `review_session_limit`。
+> `domain` / `subdomain` 填主领域和主细分，用于目录定位；跨领域模块范围以知识地图和学习路径为准。多版本路线可按需在 frontmatter 增补 `primary_version` / `comparison_versions` / `version_purpose`；自定义课次节奏或单次复习负荷可增补 `lesson_pacing` / `review_session_limit`。
 
 ## 目标
 
