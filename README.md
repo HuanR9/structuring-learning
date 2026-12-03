@@ -68,7 +68,7 @@ structuring-learning/
 │       └── excel.md                #   软件学习试点
 ├── docs/evals/                     # 静态路由验收案例
 │   └── role-routing.md
-├── templates/                      # 产出物模板（档案/调研记录/知识地图/路径/模块笔记）
+├── templates/                      # 产出物模板（档案/调研记录/知识地图/路径/模块笔记/复盘日志）
 └── scripts/
     ├── init_domain.sh              # 初始化一个学习领域目录骨架
     ├── validate_structure.py       # 校验产出物结构完整性

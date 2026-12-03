@@ -1,6 +1,6 @@
 ---
 name: structuring-learning
-description: 系统性学习与逐课教学助手。当用户想胜任岗位、完成工作任务、学习专业领域/语言或掌握具体软件时使用；先建立可裁剪、可续学的课程路径，再按路径讲解、练习、形成性自测与复习。Use for structured learning plans and guided lessons for professional skills, languages, or software.
+description: 系统性学习、逐课教学与跨会话续学复习助手。当用户想制定学习计划、转岗或胜任岗位、系统掌握专业领域/外语/具体软件工作流（如“教我用 Obsidian 搭知识库”），或想续上已有学习进度、安排间隔复习时使用；先建立可裁剪的知识地图与课程路径，再按课型逐课讲解、引导练习、形成性自测与复盘。Use when the user asks for a structured learning plan, guided step-by-step lessons, software or language workflows, or resuming and reviewing existing learning progress.
 ---
 
 # structuring-learning
@@ -101,12 +101,14 @@ P0 锚定 → P1 调研 → P2 建模 → P3 排课 → P4 逐课教学与笔记
 | 生成/填充笔记（P4） | `references/core/notes.md` + `references/core/lesson-delivery.md` + `templates/note-module.md` |
 | 复盘、到期复习（P5） | `references/core/review.md` + 对应模块笔记 |
 | 学习中出现旁支问题 | `references/core/lesson-delivery.md` + 当前课程进度 |
-| 模板使用 | `templates/` 下对应文件 |
-| 初始化学习目录 / 校验学习状态 / 校验领域模块 | `scripts/init_domain.sh` / `scripts/validate_structure.py` / `scripts/validate_skill.py` |
+| 模板使用 | `templates/` 下对应文件（`domain-profile.md` / `knowledge-map.md` / `roadmap.md` / `note-module.md` / `research-notes.md` / `review-log.md`） |
+| 初始化学习目录 / 校验学习状态 / 校验领域模块 | 直接命令行运行 `scripts/init_domain.sh` / `scripts/validate_structure.py` / `scripts/validate_skill.py`（无需全文读入脚本源码） |
 
 ## 辅助脚本
 
 脚本位于 skill 安装目录（记为 `<skill_dir>`），执行时需通过 `<skill_dir>/scripts/...` 调用；状态目录则位于**用户工作区** `<workspace>/learning/<目标slug>/`，不得在 skill 安装目录内写入学习状态：
+
+- **直接执行，不读源码**：上述脚本直接通过命令行调用即可，不要用读文件工具全文读入脚本源码（尤其是 `validate_structure.py` / `init_domain.sh`），除非脚本执行报错需要排查。
 
 - `<skill_dir>/scripts/init_domain.sh <slug> [工作区根目录]`（仓库内路径：`scripts/init_domain.sh`）：在用户工作区初始化 `./learning/<slug>/` 骨架（profile/roadmap/knowledge-map/review-log + notes/），已有目录或目标落入 skill 目录内时拒绝写入。
 - `<skill_dir>/scripts/validate_structure.py <learning目录>`（仓库内路径：`scripts/validate_structure.py`）：校验学习状态的结构一致性（必需字段、schema_version、路线依赖、笔记链接与状态）；不验证事实准确性、来源可访问性或学习掌握程度。

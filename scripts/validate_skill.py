@@ -161,8 +161,37 @@ def main() -> int:
         else:
             first_line = desc_m.group(1).strip('"\' ')
             block_body = (desc_m.group(2) or "").strip()
-            if first_line in ("", ">", ">-", "|", "|-") and not block_body:
+            desc_val = block_body if first_line in ("", ">", ">-", "|", "|-") else first_line
+            if not desc_val:
                 errors.append("SKILL.md: frontmatter 缺少 description")
+            else:
+                if len(desc_val) > 1024:
+                    errors.append(f"SKILL.md: frontmatter description 长度 {len(desc_val)} 超过 1024 字符上限")
+                if "<" in desc_val or ">" in desc_val:
+                    errors.append("SKILL.md: frontmatter description 不能包含尖括号 '<' 或 '>'")
+
+    # 0b. 模板完整性与课次节奏规则一致性守卫
+    required_templates = (
+        "domain-profile.md",
+        "knowledge-map.md",
+        "roadmap.md",
+        "note-module.md",
+        "research-notes.md",
+        "review-log.md",
+    )
+    for tpl in required_templates:
+        if not (root / "templates" / tpl).is_file():
+            errors.append(f"templates/{tpl}: 缺少核心状态模板文件（请补齐或与 init_domain.sh 保持同步）")
+    init_script = root / "scripts/init_domain.sh"
+    if init_script.is_file():
+        for tpl_ref in re.findall(r"templates/([A-Za-z0-9._-]+\.md)", init_script.read_text(encoding="utf-8")):
+            if not (root / "templates" / tpl_ref).is_file():
+                errors.append(f"scripts/init_domain.sh: 引用了不存在的模板 templates/{tpl_ref}")
+    legacy_pacing = re.compile(r"1[–-]3\s*道形成性自测")
+    for rel_doc in ("templates/roadmap.md", "references/core/workflow.md"):
+        doc_path = root / rel_doc
+        if doc_path.is_file() and legacy_pacing.search(doc_path.read_text(encoding="utf-8")):
+            errors.append(f"{rel_doc}: 仍含旧版单轮节奏措辞“1–3 道形成性自测”，请改为与 references/core/lesson-delivery.md 一致的自适应两轮/单轮规则")
 
     # 1. 所有文档中反引号包裹的 skill 内部路径必须存在
     reference_docs = [skill_file, root / "README.md"]

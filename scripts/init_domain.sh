@@ -35,12 +35,7 @@ mkdir -p "$TARGET/notes"
 sed -e "s/YYYY-MM-DD/$TODAY/g" "$SKILL_DIR/templates/domain-profile.md" > "$TARGET/profile.md"
 sed -e "s/YYYY-MM-DD/$TODAY/g" -e "s/<领域slug>/$SLUG/g" "$SKILL_DIR/templates/roadmap.md" > "$TARGET/roadmap.md"
 sed -e "s/YYYY-MM-DD/$TODAY/g" "$SKILL_DIR/templates/knowledge-map.md" > "$TARGET/knowledge-map.md"
-
-cat > "$TARGET/review-log.md" <<EOF
-# 复盘日志：$SLUG
-
-> 追加写，不覆盖。每条含日期、结论、触发的文件变更清单。
-EOF
+sed -e "s/YYYY-MM-DD/$TODAY/g" -e "s/<领域slug>/$SLUG/g" "$SKILL_DIR/templates/review-log.md" > "$TARGET/review-log.md"
 
 echo "已初始化: $TARGET"
 echo "请先填写 profile.md 与 roadmap.md 中的占位信息，再运行 $SKILL_DIR/scripts/validate_structure.py \"$TARGET\"。"
