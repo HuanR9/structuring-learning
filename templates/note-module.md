@@ -3,6 +3,7 @@ domain: "<领域slug>"
 module: "<模块slug>"
 status: learning
 created: "YYYY-MM-DD"
+last_reviewed: null
 review_due: null
 review_stage: null
 ---

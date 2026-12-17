@@ -21,11 +21,12 @@
 `done` 与 `review` 笔记需要：
 
 ```yaml
+last_reviewed: null
 review_due: YYYY-MM-DD
 review_stage: 1
 ```
 
-如果无法确认旧复习记录，不要推测已通过轮次。经用户确认从第一轮重新开始后，将轮次设为 1，并从迁移当天起按 `review.md` 重新排期。旧字段 `passes_in_stage` 可删除或保留作历史记录；新版默认复习规则不再使用它。尚未确定复习日期时可暂填 `review_due: null`，并在下一次续学时确认；不要伪造历史日期。`mastered` 笔记设 `review_due: null`。
+如果无法确认旧复习记录，不要推测已通过轮次。经用户确认从第一轮重新开始后，将轮次设为 1、`last_reviewed` 设为 `null`，并从迁移当天（核对系统真实日期）起按 `review.md` 重新排期，不基于历史过期日期顺延。旧字段 `passes_in_stage` 可删除或保留作历史记录；新版默认复习规则不再使用它。尚未确定复习日期时可暂填 `review_due: null`，并在下一次续学时确认；不要伪造历史日期。`mastered` 笔记设 `review_due: null`。
 
 ## 3. 核对状态版本与目录
 

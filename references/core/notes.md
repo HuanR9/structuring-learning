@@ -21,7 +21,7 @@
 
 ## Obsidian 兼容约定
 
-- 每个笔记文件带 YAML frontmatter：`domain`（领域）、`module`（模块）、`status`（learning/done/review/mastered；`planned` 仅用于用户明确要求预先占位或兼容旧目录）、`created`、`review_due`（下次复习日期或 `null`）、`review_stage`（进入 `done` 后初始化为 `1`，此前为 `null` 或省略）。复习规则见 `references/core/review.md`。
+- 每个笔记文件带 YAML frontmatter：`domain`（领域）、`module`（模块）、`status`（learning/done/review/mastered；`planned` 仅用于用户明确要求预先占位或兼容旧目录）、`created`、`last_reviewed`（最近一次实际复习日期或 `null`，旧笔记可省略）、`review_due`（下次复习日期或 `null`，更新时一律以本次实际日期起算）、`review_stage`（进入 `done` 后初始化为 `1`，此前为 `null` 或省略）。复习规则见 `references/core/review.md`。
 - 标签规范：`#learning/<领域>/<层>`，如 `#learning/dba/L2`。
 - 双链优先链向同领域笔记，建议统一写成 `[[notes/<两位序号>-<模块slug>]]`（既兼容 Obsidian，也便于 `validate_structure.py` 检查断链；表格内带别名写成 `[[notes/<两位序号>-<模块slug>\|显示名]]`）；跨领域链接需在笔记末尾"关联"节说明原因。
 

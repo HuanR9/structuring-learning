@@ -427,8 +427,13 @@ def check_notes(root: Path, errors: list, warns: list, roadmap_rows: list) -> No
         for field in ("domain", "module", "created"):
             if field in fm and is_placeholder(fm[field]):
                 errors.append(f"{relative}: frontmatter 字段 {field} 为空或仍是模板占位符")
-        if "created" in fm and not is_placeholder(fm["created"]) and not valid_date(fm["created"]):
-            errors.append(f"{relative}: created 应为有效日期 YYYY-MM-DD")
+        created_val = fm.get("created")
+        created_dt = None
+        if "created" in fm and not is_placeholder(created_val):
+            if not valid_date(created_val):
+                errors.append(f"{relative}: created 应为有效日期 YYYY-MM-DD")
+            else:
+                created_dt = date.fromisoformat(created_val.strip())
 
         row = roadmap_by_note.get(relative)
         if note_status and row and row["status"] and row["status"] != "⏭️":
@@ -436,9 +441,33 @@ def check_notes(root: Path, errors: list, warns: list, roadmap_rows: list) -> No
             if row["status"] != expected:
                 errors.append(f"{relative}: status={note_status} 与 roadmap.md 第{row['line']}行状态 {row['status']} 不一致（应为 {expected}）")
 
+        last_reviewed = fm.get("last_reviewed")
+        last_reviewed_dt = None
+        if last_reviewed is not None and not is_null(last_reviewed):
+            if not valid_date(last_reviewed):
+                errors.append(f"{relative}: last_reviewed 应为 YYYY-MM-DD 或 null")
+            else:
+                last_reviewed_dt = date.fromisoformat(last_reviewed.strip())
+                if created_dt and last_reviewed_dt < created_dt:
+                    errors.append(
+                        f"{relative}: last_reviewed ({last_reviewed.strip()}) 早于创建日期 created ({created_val.strip()})"
+                    )
+
         due = fm.get("review_due")
-        if due is not None and not is_null(due) and not valid_date(due):
-            errors.append(f"{relative}: review_due 应为 YYYY-MM-DD 或 null")
+        due_dt = None
+        if due is not None and not is_null(due):
+            if not valid_date(due):
+                errors.append(f"{relative}: review_due 应为 YYYY-MM-DD 或 null")
+            else:
+                due_dt = date.fromisoformat(due.strip())
+                if created_dt and due_dt < created_dt:
+                    errors.append(
+                        f"{relative}: review_due ({due.strip()}) 早于创建日期 created ({created_val.strip()})；请以实际完成当天为起点计算复习间隔"
+                    )
+                if last_reviewed_dt and due_dt <= last_reviewed_dt:
+                    errors.append(
+                        f"{relative}: review_due ({due.strip()}) 早于或等于最近复习日期 last_reviewed ({last_reviewed.strip()})；请以本次实际复习当天为起点加间隔，不要基于旧 review_due 顺延"
+                    )
         if note_status == "mastered" and not is_null(due):
             errors.append(f"{relative}: mastered 状态的 review_due 必须为 null")
         if note_status in ("done", "review") and is_null(due):
@@ -451,6 +480,10 @@ def check_notes(root: Path, errors: list, warns: list, roadmap_rows: list) -> No
                 continue
             if value not in allowed:
                 errors.append(f"{relative}: {field} 值非法: '{value}'（合法: {'/'.join(sorted(allowed))}）")
+            elif field == "review_stage" and value in {"2", "3", "4"} and last_reviewed_dt is None and note_status in ("done", "review"):
+                warns.append(
+                    f"{relative}: review_stage={value} 但缺少 last_reviewed；建议记录最近实际复习日期（YYYY-MM-DD），便于核验 review_due 是否以实际复习当天起算"
+                )
 
         for embed, inner in WIKILINK.findall(content):
             target = wikilink_target(inner)

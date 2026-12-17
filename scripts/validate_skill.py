@@ -192,6 +192,12 @@ def main() -> int:
         doc_path = root / rel_doc
         if doc_path.is_file() and legacy_pacing.search(doc_path.read_text(encoding="utf-8")):
             errors.append(f"{rel_doc}: 仍含旧版单轮节奏措辞“1–3 道形成性自测”，请改为与 references/core/lesson-delivery.md 一致的自适应两轮/单轮规则")
+    note_tpl = root / "templates/note-module.md"
+    if note_tpl.is_file() and "last_reviewed:" not in note_tpl.read_text(encoding="utf-8"):
+        errors.append("templates/note-module.md: 缺少 last_reviewed 字段（用于守卫复习日期以实际复习当天起算）")
+    review_doc = root / "references/core/review.md"
+    if review_doc.is_file() and "last_reviewed" not in review_doc.read_text(encoding="utf-8"):
+        errors.append("references/core/review.md: 缺少 last_reviewed 与复习日期起算基准说明")
 
     # 1. 所有文档中反引号包裹的 skill 内部路径必须存在
     reference_docs = [skill_file, root / "README.md"]

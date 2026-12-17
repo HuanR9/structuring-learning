@@ -64,7 +64,7 @@
 - **roadmap.md 是进度的唯一权威来源**，任何进度变化必须更新它，不得只在对话中口头记录。
 - 笔记状态与路线表映射：`planned` → `🔲`；`learning` → `🔵`；`done` 与 `mastered` → `✅`；`review` → `⚠️`。路线表为权威来源，笔记状态是同步副本；`⏭️` 模块不要求保留笔记。
 - **`✅ 已完成` 不因例行复习日期到来而降级**：`review_due` 到期时仍保持 `done` / `✅` 并进入复习队列；因单次容量上限顺延也不降级；只有复习中发现需补教的实质缺口时，才改为 `review` / `⚠️`。
-- `done` / `review` 笔记的 frontmatter 用 `review_stage`（1–4）与 `review_due` 记录**模块级**复习轮次与下一次复习槽；模块内各张卡片的通过/需补测/顺延状态记在 `## 复习卡片` 的卡片条目上，全部卡片通过当前轮次才推进 `review_stage`。`planned` / `learning` 阶段可填 `null` 或省略；`passes_in_stage` 是旧版可选字段，新建笔记不需要它。
+- `done` / `review` 笔记的 frontmatter 用 `review_stage`（1–4）、`last_reviewed`（最近一次实际复习日期 `YYYY-MM-DD`，首次复习前为 `null`，旧笔记可省略）与 `review_due`（下一次计划复习日期）记录**模块级**复习进度；模块内各张卡片的通过/需补测/顺延状态记在 `## 复习卡片` 的卡片条目上，全部卡片通过当前轮次才推进 `review_stage`。新的 `review_due` 一律以实际完成学习/复习/续学当天为起点加间隔，不得早于 `created`，也不得早于或等于 `last_reviewed`（严禁基于旧的过期 `review_due` 累加）。`planned` / `learning` 阶段上述复习字段填 `null` 或省略；`passes_in_stage` 是旧版可选字段，新建笔记不需要它。
 
 ## 一致性规则 [MUST]
 
