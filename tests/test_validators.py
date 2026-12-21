@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Guardrail unit tests for validate_skill.py and validate_structure.py."""
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -83,9 +85,9 @@ updated: "2026-12-17"
 
 
 class ValidatorTests(unittest.TestCase):
-    def run_cmd(self, script: Path, target: Path) -> subprocess.CompletedProcess:
+    def run_cmd(self, script: Path, target: Path, *extra_args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, str(script), str(target)],
+            [sys.executable, str(script), str(target), *extra_args],
             capture_output=True,
             text=True,
         )
@@ -205,6 +207,35 @@ review_stage: 2
             r = self.run_cmd(VALIDATE_STRUCTURE, ldir)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("缺少 last_reviewed", r.stdout)
+
+
+    def test_validate_skill_rejects_version_mismatch_and_stale_release_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_root = Path(tmp) / "repo"
+            shutil.copytree(REPO_ROOT, copy_root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+
+            # 1) Mismatch between SKILL.md and README.md must fail
+            readme_p = copy_root / "README.md"
+            orig_readme = readme_p.read_text(encoding="utf-8")
+            m = re.search(r"当前版本\s+\*\*v(\d{4})\.(\d{2})\.(\d{2})\*\*", orig_readme)
+            self.assertIsNotNone(m, "README.md missing version line")
+            cur_date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+            readme_p.write_text(
+                re.sub(r"当前版本\s+\*\*v\d{4}\.\d{2}\.\d{2}\*\*", "当前版本 **v2000.01.01**", orig_readme),
+                encoding="utf-8",
+            )
+            r_mismatch = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root)
+            self.assertEqual(r_mismatch.returncode, 1, r_mismatch.stdout + r_mismatch.stderr)
+            self.assertIn("版本不一致", r_mismatch.stdout)
+
+            # 2) Restore matching version: passes matching --require-date, fails stale date
+            readme_p.write_text(orig_readme, encoding="utf-8")
+            r_match = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root, "--require-date", cur_date)
+            self.assertEqual(r_match.returncode, 0, r_match.stdout + r_match.stderr)
+
+            r_stale = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root, "--require-date", "2099-01-01")
+            self.assertEqual(r_stale.returncode, 1, r_stale.stdout + r_stale.stderr)
+            self.assertIn("版本日期未更新为目标发布日", r_stale.stdout)
 
 
 if __name__ == "__main__":

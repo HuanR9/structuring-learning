@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """校验 Skill 的路由、引用、静态案例、模块结构和掌握证据。
 
-用法: validate_skill.py [skill 根目录，默认当前目录]
+用法: validate_skill.py [skill 根目录，默认当前目录] [--require-date YYYY-MM-DD|today]
 退出码: 0=结构通过（允许内容警告），1=有结构错误
 
 只检查文件结构与引用一致性；不验证真实 Agent 行为、领域事实或掌握证据是否充分。
 """
+import argparse
 import re
 import sys
+from datetime import date
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 DOMAIN_SECTIONS = (
     "① 领域画像",
@@ -114,12 +116,43 @@ def tokens(cell: str) -> List[str]:
     return [t.strip().lower() for t in TRIGGER_SPLIT.split(cell) if t.strip()]
 
 
+def parse_version_date(pattern: str, text: str, multiline: bool = False) -> Tuple[Optional[str], Optional[str]]:
+    """提取 `vYYYY.MM.DD` 版本号并校验证书日历日期有效性，返回 (vYYYY.MM.DD, error_detail)。"""
+    flags = re.M if multiline else 0
+    m = re.search(pattern, text, flags)
+    if not m:
+        return None, "missing"
+    y, mo, d = m.groups()
+    try:
+        date(int(y), int(mo), int(d))
+    except ValueError:
+        return None, f"invalid_date:v{y}.{mo}.{d}"
+    return f"v{y}.{mo}.{d}", None
+
+
 def main() -> int:
-    root = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(".")
-    if len(sys.argv) > 2:
-        sys.exit("用法: validate_skill.py [skill 根目录]")
+    parser = argparse.ArgumentParser(description="校验 Structuring-Learning Skill 结构与发布一致性")
+    parser.add_argument("root", nargs="?", default=".", help="skill 根目录（默认当前目录）")
+    parser.add_argument(
+        "--require-date",
+        default=None,
+        help="强制要求 SKILL.md 与 README.md 版本等于指定日期（YYYY-MM-DD 或 today）",
+    )
+    args = parser.parse_args()
+    root = Path(args.root)
     if not root.is_dir():
         sys.exit(f"目录不存在: {root}")
+
+    expected_ver: Optional[str] = None
+    if args.require_date is not None:
+        if args.require_date.lower() == "today":
+            expected_date = date.today()
+        else:
+            try:
+                expected_date = date.fromisoformat(args.require_date)
+            except ValueError:
+                sys.exit(f"--require-date 格式无效 '{args.require_date}'（应为 YYYY-MM-DD 或 today）")
+        expected_ver = f"v{expected_date.strftime('%Y.%m.%d')}"
 
     errors, warns = [], []
     skill_file = root / "SKILL.md"
@@ -145,8 +178,24 @@ def main() -> int:
             print(f"[ERROR] {error}")
         return 1
 
-    # 0. SKILL.md frontmatter 检查
+    # 0. SKILL.md frontmatter 与版本日期同步检查
     skill_text = skill_file.read_text(encoding="utf-8")
+    readme_file = root / "README.md"
+    readme_text = readme_file.read_text(encoding="utf-8") if readme_file.is_file() else ""
+    skill_ver, skill_ver_err = parse_version_date(r"^>\s*版本\s+v(\d{4})\.(\d{2})\.(\d{2})\b", skill_text, multiline=True)
+    readme_ver, readme_ver_err = parse_version_date(r"当前版本\s+\*\*v(\d{4})\.(\d{2})\.(\d{2})\*\*", readme_text)
+    if skill_ver_err == "missing":
+        errors.append("SKILL.md: 缺少日期版本号（应包含 `> 版本 vYYYY.MM.DD ｜ ...`）")
+    elif skill_ver_err:
+        errors.append(f"SKILL.md: 版本日期非法（{skill_ver_err.split(':', 1)[1]}）")
+    if readme_ver_err == "missing":
+        errors.append("README.md: 缺少日期版本号（应包含 `当前版本 **vYYYY.MM.DD**`）")
+    elif readme_ver_err:
+        errors.append(f"README.md: 版本日期非法（{readme_ver_err.split(':', 1)[1]}）")
+    if skill_ver and readme_ver and skill_ver != readme_ver:
+        errors.append(f"版本不一致: SKILL.md 为 {skill_ver}，README.md 为 {readme_ver}；请同步两者版本号")
+    if expected_ver and skill_ver and readme_ver and skill_ver == readme_ver and skill_ver != expected_ver:
+        errors.append(f"版本日期未更新为目标发布日: 当前 {skill_ver}，要求 {expected_ver}；请同步更新 SKILL.md 与 README.md")
     fm_match = re.match(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", skill_text, re.S)
     if not fm_match:
         errors.append("SKILL.md: 缺少 YAML frontmatter")
