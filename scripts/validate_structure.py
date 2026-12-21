@@ -23,7 +23,7 @@ PROFILE_OPTIONAL = (
     "goal_entry", "target_role", "industry_context", "study_language", "support_language",
     "learning_purpose", "software_product", "software_version", "software_platform",
     "time_budget", "jurisdiction", "primary_version", "comparison_versions",
-    "version_purpose", "review_session_limit", "lesson_pacing",
+    "version_purpose", "review_session_limit", "lesson_pacing", "original_goal",
 )
 NULL_VALUES = {"", "null", "~"}
 NONE_DEPENDENCIES = {"无", "none", "n/a", "na", "-", "—", "不适用"}

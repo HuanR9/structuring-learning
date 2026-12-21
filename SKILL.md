@@ -86,7 +86,8 @@ P0 锚定 → P1 调研 → P2 建模 → P3 排课 → P4 逐课教学与笔记
 
 | 场景 | 必须加载 |
 |---|---|
-| 任何状态文件读写、续学恢复 | `references/core/state-schema.md` |
+| 任何状态文件读写 | `references/core/state-schema.md` |
+| 续学恢复 / 查看已有学习目录 | 先直接命令行运行 `scripts/next_step.py`（禁止全文读入脚本源码），并加载 `references/core/state-schema.md` + `references/core/workflow.md` |
 | 语言学习，或非中文对话需本地化学习文件时 | `references/core/language-and-localization.md`（中文对话的非语言项目沿用默认模板语言，无需额外加载） |
 | 迁移旧学习目录 | `references/core/state-schema.md` + `references/core/migration-v1.md` |
 | 目标岗位学习或转岗 | `references/core/workflow.md` + `references/core/role-routing.md` + 相关领域模块 |
@@ -102,15 +103,16 @@ P0 锚定 → P1 调研 → P2 建模 → P3 排课 → P4 逐课教学与笔记
 | 复盘、到期复习（P5） | `references/core/review.md` + 对应模块笔记 |
 | 学习中出现旁支问题 | `references/core/lesson-delivery.md` + 当前课程进度 |
 | 模板使用 | `templates/` 下对应文件（`domain-profile.md` / `knowledge-map.md` / `roadmap.md` / `note-module.md` / `research-notes.md` / `review-log.md`） |
-| 初始化学习目录 / 校验学习状态 / 校验领域模块 | 直接命令行运行 `scripts/init_domain.sh` / `scripts/validate_structure.py` / `scripts/validate_skill.py`（无需全文读入脚本源码） |
+| 初始化学习目录 / 续学导航 / 校验学习状态 / 校验领域模块 | 直接命令行运行 `scripts/init_domain.sh` / `scripts/next_step.py` / `scripts/validate_structure.py` / `scripts/validate_skill.py`（禁止全文读入脚本源码） |
 
 ## 辅助脚本
 
 脚本位于 skill 安装目录（记为 `<skill_dir>`），执行时需通过 `<skill_dir>/scripts/...` 调用；状态目录则位于**用户工作区** `<workspace>/learning/<目标slug>/`，不得在 skill 安装目录内写入学习状态：
 
-- **直接执行，不读源码**：上述脚本直接通过命令行调用即可，不要用读文件工具全文读入脚本源码（尤其是 `validate_structure.py` / `init_domain.sh`），除非脚本执行报错需要排查。
+- **直接执行，不读源码**：上述脚本直接通过命令行调用即可，不要用读文件工具全文读入脚本源码（尤其是 `next_step.py` / `validate_structure.py` / `init_domain.sh`），除非脚本执行报错需要排查。
 
 - `<skill_dir>/scripts/init_domain.sh <slug> [工作区根目录]`（仓库内路径：`scripts/init_domain.sh`）：在用户工作区初始化 `./learning/<slug>/` 骨架（profile/roadmap/knowledge-map/review-log + notes/），已有目录或目标落入 skill 目录内时拒绝写入。
+- `<skill_dir>/scripts/next_step.py <学习目录或工作区> [--today YYYY-MM-DD] [--json]`（仓库内路径：`scripts/next_step.py`）：续学导航脚本——自动扫描活动学习目录（跳过 `archive/`）、锚定当天真实日期、汇总模块进度与 `🔵` 当前光标，并确定性预算到期复习队列、容量顺延建议及复习后按 `today + interval` 起算的新日期（不输出复习卡 `答案要点`，避免剧透）。
 - `<skill_dir>/scripts/validate_structure.py <learning目录>`（仓库内路径：`scripts/validate_structure.py`）：校验学习状态的结构一致性（必需字段、schema_version、路线依赖、笔记链接与状态）；不验证事实准确性、来源可访问性或学习掌握程度。
 - `<skill_dir>/scripts/validate_skill.py [skill根目录]`（仓库内路径：`scripts/validate_skill.py`）：校验岗位/领域/语言/行业/软件路由目标、静态案例 ID、模块结构和知识骨架掌握证据；它不验证真实 Agent 行为或领域事实，退出码 1 表示结构错误。
 - 脚本只是辅助：缺脚本不影响流程，模板可复制 `templates/` 手工落地。

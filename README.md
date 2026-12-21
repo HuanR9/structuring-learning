@@ -71,10 +71,12 @@ structuring-learning/
 ├── templates/                      # 产出物模板（档案/调研记录/知识地图/路径/模块笔记/复盘日志）
 ├── scripts/
 │   ├── init_domain.sh              # 初始化一个学习领域目录骨架
+│   ├── next_step.py                # 续学导航：定位活动目录、锚定日期并预排复习队列
 │   ├── validate_structure.py       # 校验产出物结构完整性
 │   ├── validate_skill.py           # 校验岗位/领域/语言/行业/软件路由与模块结构
 │   └── sync-to-workbuddy.sh        # 本仓库 → 已安装 skill 目录同步（默认 WorkBuddy，支持 --target）
 └── tests/
+    ├── test_next_step.py           # 续学导航脚本单元测试
     └── test_validators.py          # 校验脚本与复习日期守卫单元测试
 ```
 

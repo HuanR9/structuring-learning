@@ -170,7 +170,7 @@ def main() -> int:
                 if "<" in desc_val or ">" in desc_val:
                     errors.append("SKILL.md: frontmatter description 不能包含尖括号 '<' 或 '>'")
 
-    # 0b. 模板完整性与课次节奏规则一致性守卫
+    # 0b. 模板完整性与核心教学/防漂移规则一致性守卫
     required_templates = (
         "domain-profile.md",
         "knowledge-map.md",
@@ -187,17 +187,35 @@ def main() -> int:
         for tpl_ref in re.findall(r"templates/([A-Za-z0-9._-]+\.md)", init_script.read_text(encoding="utf-8")):
             if not (root / "templates" / tpl_ref).is_file():
                 errors.append(f"scripts/init_domain.sh: 引用了不存在的模板 templates/{tpl_ref}")
+    next_step_script = root / "scripts/next_step.py"
+    if not next_step_script.is_file():
+        errors.append("scripts/next_step.py: 缺少续学导航脚本")
     legacy_pacing = re.compile(r"1[–-]3\s*道形成性自测")
     for rel_doc in ("templates/roadmap.md", "references/core/workflow.md"):
         doc_path = root / rel_doc
         if doc_path.is_file() and legacy_pacing.search(doc_path.read_text(encoding="utf-8")):
             errors.append(f"{rel_doc}: 仍含旧版单轮节奏措辞“1–3 道形成性自测”，请改为与 references/core/lesson-delivery.md 一致的自适应两轮/单轮规则")
+    profile_tpl = root / "templates/domain-profile.md"
+    if profile_tpl.is_file() and "original_goal:" not in profile_tpl.read_text(encoding="utf-8"):
+        errors.append("templates/domain-profile.md: 缺少 original_goal 字段（用于冻结保存用户原始目标、防止复盘漂移）")
     note_tpl = root / "templates/note-module.md"
     if note_tpl.is_file() and "last_reviewed:" not in note_tpl.read_text(encoding="utf-8"):
         errors.append("templates/note-module.md: 缺少 last_reviewed 字段（用于守卫复习日期以实际复习当天起算）")
+    lesson_doc = root / "references/core/lesson-delivery.md"
+    if lesson_doc.is_file():
+        lesson_text = lesson_doc.read_text(encoding="utf-8")
+        missing_pedagogy = [kw for kw in ("边界", "反例", "简化", "误区") if kw not in lesson_text]
+        if missing_pedagogy:
+            errors.append(
+                f"references/core/lesson-delivery.md: 缺少教学设计守卫关键词（{'、'.join(missing_pedagogy)}），请确保包含常规与边界/反例对照、教学简化声明及诱人误区自测要求"
+            )
     review_doc = root / "references/core/review.md"
-    if review_doc.is_file() and "last_reviewed" not in review_doc.read_text(encoding="utf-8"):
-        errors.append("references/core/review.md: 缺少 last_reviewed 与复习日期起算基准说明")
+    if review_doc.is_file():
+        review_text = review_doc.read_text(encoding="utf-8")
+        if "last_reviewed" not in review_text:
+            errors.append("references/core/review.md: 缺少 last_reviewed 与复习日期起算基准说明")
+        if "original_goal" not in review_text:
+            errors.append("references/core/review.md: 缺少 original_goal 防漂移核对要求")
 
     # 1. 所有文档中反引号包裹的 skill 内部路径必须存在
     reference_docs = [skill_file, root / "README.md"]
