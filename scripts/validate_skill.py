@@ -130,7 +130,14 @@ def parse_version_date(pattern: str, text: str, multiline: bool = False) -> Tupl
     return f"v{y}.{mo}.{d}", None
 
 
+def ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main() -> int:
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="校验 Structuring-Learning Skill 结构与发布一致性")
     parser.add_argument("root", nargs="?", default=".", help="skill 根目录（默认当前目录）")
     parser.add_argument(

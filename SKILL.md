@@ -5,7 +5,7 @@ description: 系统性学习、逐课教学与跨会话续学复习助手。当�
 
 # structuring-learning
 
-> 版本 v2026.12.21 ｜ 定位：把学习目标变成结构良好、可逐课学习、可续学和可复习的知识体系。
+> 版本 v2026.12.22 ｜ 定位：把学习目标变成结构良好、可逐课学习、可续学和可复习的知识体系。
 
 ## ⛔ 硬规则（先读这里）
 
@@ -110,11 +110,12 @@ P0 锚定 → P1 调研 → P2 建模 → P3 排课 → P4 逐课教学与笔记
 脚本位于 skill 安装目录（记为 `<skill_dir>`），执行时需通过 `<skill_dir>/scripts/...` 调用；状态目录则位于**用户工作区** `<workspace>/learning/<目标slug>/`，不得在 skill 安装目录内写入学习状态：
 
 - **直接执行，不读源码**：上述脚本直接通过命令行调用即可，不要用读文件工具全文读入脚本源码（尤其是 `next_step.py` / `validate_structure.py` / `init_domain.sh`），除非脚本执行报错需要排查。
+- **跨平台调用方式**：所有 `.py` 脚本请统一通过 Python 解释器调用（macOS/Linux 用 `python3 ...`，Windows 用 `python ...` 或 `py -3 ...`，不要在 Windows 上直接依赖 shebang 执行 `.py`）；Windows 无 Bash 环境时可跳过 `init_domain.sh`，直接按 `templates/` 手工落地目录。
 
 - `<skill_dir>/scripts/init_domain.sh <slug> [工作区根目录]`（仓库内路径：`scripts/init_domain.sh`）：在用户工作区初始化 `./learning/<slug>/` 骨架（profile/roadmap/knowledge-map/review-log + notes/），已有目录或目标落入 skill 目录内时拒绝写入。
-- `<skill_dir>/scripts/next_step.py <学习目录或工作区> [--today YYYY-MM-DD] [--json]`（仓库内路径：`scripts/next_step.py`）：续学导航脚本——自动扫描活动学习目录（跳过 `archive/`）、锚定当天真实日期、汇总模块进度与 `🔵` 当前光标，并确定性预算到期复习队列、容量顺延建议及复习后按 `today + interval` 起算的新日期（不输出复习卡 `答案要点`，避免剧透）。
-- `<skill_dir>/scripts/validate_structure.py <learning目录>`（仓库内路径：`scripts/validate_structure.py`）：校验学习状态的结构一致性（必需字段、schema_version、路线依赖、笔记链接与状态）；不验证事实准确性、来源可访问性或学习掌握程度。
-- `<skill_dir>/scripts/validate_skill.py [skill根目录]`（仓库内路径：`scripts/validate_skill.py`）：校验岗位/领域/语言/行业/软件路由目标、静态案例 ID、模块结构和知识骨架掌握证据；它不验证真实 Agent 行为或领域事实，退出码 1 表示结构错误。
+- `python3 <skill_dir>/scripts/next_step.py <学习目录或工作区> [--today YYYY-MM-DD] [--json]`（仓库内路径：`scripts/next_step.py`）：续学导航脚本——自动扫描活动学习目录（跳过 `archive/`）、锚定当天真实日期、汇总模块进度与 `🔵` 当前光标，并确定性预算到期复习队列、容量顺延建议及复习后按 `today + interval` 起算的新日期（不输出复习卡 `答案要点`，避免剧透）。
+- `python3 <skill_dir>/scripts/validate_structure.py <learning目录>`（仓库内路径：`scripts/validate_structure.py`）：校验学习状态的结构一致性（必需字段、schema_version、路线依赖、笔记链接与状态）；不验证事实准确性、来源可访问性或学习掌握程度。
+- `python3 <skill_dir>/scripts/validate_skill.py [skill根目录]`（仓库内路径：`scripts/validate_skill.py`）：校验岗位/领域/语言/行业/软件路由目标、静态案例 ID、模块结构和知识骨架掌握证据；它不验证真实 Agent 行为或领域事实，退出码 1 表示结构错误。
 - 脚本只是辅助：缺脚本不影响流程，模板可复制 `templates/` 手工落地。
 
 ## 状态与产出约定
@@ -136,7 +137,7 @@ P0 锚定 → P1 调研 → P2 建模 → P3 排课 → P4 逐课教学与笔记
 1. 在 `references/domains/` 下新建 `<领域>/` 目录，含 `_index.md`（细分路由）和各细分模块文件；
 2. 细分模块遵循统一六节 Schema（见 `references/domains/ops/dba.md` 的节结构）：领域画像 / 细分路由 / 预设知识骨架 / 权威信源清单 / 进阶检查点 / 常见误区；
 3. 在本文件 L1 路由表新增或更新对应行，状态标为 `✅`（规划中细分可用 `🔜` 占位）；
-4. 运行 `<skill_dir>/scripts/validate_skill.py <skill_dir>` 检查路由引用和模块结构；修复结构错误，并逐条处理掌握证据与触发词覆盖警告。
+4. 运行 `python3 <skill_dir>/scripts/validate_skill.py <skill_dir>` 检查路由引用和模块结构；修复结构错误，并逐条处理掌握证据与触发词覆盖警告。
 
 ## 边界（不做什么）
 

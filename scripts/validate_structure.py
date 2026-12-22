@@ -516,7 +516,14 @@ def check_knowledge_map(path: Path, warns: list) -> None:
         warns.append("knowledge-map.md: 仍含模板占位符（P2 未开始可忽略）")
 
 
+def ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main() -> int:
+    ensure_utf8_stdio()
     if len(sys.argv) != 2:
         sys.exit("用法: validate_structure.py <学习目录，如 <workspace>/learning/ops-dba>")
     root = Path(sys.argv[1])

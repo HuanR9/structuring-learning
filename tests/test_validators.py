@@ -90,6 +90,7 @@ class ValidatorTests(unittest.TestCase):
             [sys.executable, str(script), str(target), *extra_args],
             capture_output=True,
             text=True,
+            encoding="utf-8",
         )
 
     def test_validate_skill_passes_cleanly(self):

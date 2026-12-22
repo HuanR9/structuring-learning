@@ -80,6 +80,8 @@ structuring-learning/
     └── test_validators.py          # 校验脚本与复习日期守卫单元测试
 ```
 
+> 跨平台提示：所有 Python 脚本（`scripts/next_step.py`、`validate_structure.py`、`validate_skill.py`）均只依赖 Python 3 标准库，Windows 下请通过 `python` / `py -3` 调用（macOS/Linux 用 `python3`），不依赖 POSIX shebang 直接执行。
+
 ## 使用方式
 
 新会话中直接表达学习意图，例如：
@@ -112,7 +114,7 @@ Skill 会先建立适合目标的学习路径，再按一课一课的节奏讲�
 
 ## 版本
 
-当前版本 **v2026.12.21**
+当前版本 **v2026.12.22**
 
 `validate_skill.py` 的掌握证据检查基于叶子节点文本特征，只能发现明显缺项；通过不代表证据具体、充分或已获领域专家确认。
 

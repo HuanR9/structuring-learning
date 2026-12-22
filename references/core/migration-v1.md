@@ -38,5 +38,5 @@ review_stage: 1
 迁移完成后在用户工作区运行（`<skill_dir>` 为本 skill 的安装目录）：
 
 ```bash
-<skill_dir>/scripts/validate_structure.py ./learning/<领域slug>
+python3 <skill_dir>/scripts/validate_structure.py ./learning/<领域slug>
 ```

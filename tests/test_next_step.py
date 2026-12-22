@@ -111,6 +111,7 @@ class NextStepTests(unittest.TestCase):
             [sys.executable, str(NEXT_STEP), *args],
             capture_output=True,
             text=True,
+            encoding="utf-8",
         )
 
     def run_validate(self, ldir: Path) -> subprocess.CompletedProcess:
@@ -118,12 +119,23 @@ class NextStepTests(unittest.TestCase):
             [sys.executable, str(VALIDATE_STRUCTURE), str(ldir)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
         )
 
-    def test_executable_permission_and_direct_invocation(self):
-        self.assertTrue(os.access(NEXT_STEP, os.X_OK), "scripts/next_step.py must be executable")
+    def test_python_invocation_and_help(self):
+        r_help = self.run_next_step("--help")
+        self.assertEqual(r_help.returncode, 0, r_help.stdout + r_help.stderr)
+        self.assertIn("next_step.py", r_help.stdout)
         with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run([str(NEXT_STEP), tmp], capture_output=True, text=True)
+            r = self.run_next_step(tmp)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn(date.today().isoformat(), r.stdout)
+
+    @unittest.skipIf(os.name == "nt", "Direct shebang execution and POSIX executable bit apply to POSIX platforms only")
+    def test_posix_executable_permission_and_direct_invocation(self):
+        self.assertTrue(os.access(NEXT_STEP, os.X_OK), "scripts/next_step.py must be executable on POSIX")
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([str(NEXT_STEP), tmp], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn(date.today().isoformat(), r.stdout)
 
