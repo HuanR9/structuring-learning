@@ -170,6 +170,7 @@ def main() -> int:
     software_root = root / "references/software"
     software_index = software_root / "_index.md"
     routing_evals = root / "docs/evals/role-routing.md"
+    web_chat_prompt = root / "docs/web-chat-prompt.md"
     for path, label in (
         (skill_file, "SKILL.md"),
         (domains_root, "references/domains/"),
@@ -177,6 +178,7 @@ def main() -> int:
         (industry_index, "references/industries/_index.md"),
         (software_index, "references/software/_index.md"),
         (routing_evals, "docs/evals/role-routing.md"),
+        (web_chat_prompt, "docs/web-chat-prompt.md"),
     ):
         if not path.exists():
             errors.append(f"缺少 {label}")
@@ -247,10 +249,51 @@ def main() -> int:
     if not next_step_script.is_file():
         errors.append("scripts/next_step.py: 缺少续学导航脚本")
     legacy_pacing = re.compile(r"1[–-]3\s*道形成性自测")
-    for rel_doc in ("templates/roadmap.md", "references/core/workflow.md"):
+    for rel_doc in ("templates/roadmap.md", "references/core/workflow.md", "docs/web-chat-prompt.md"):
         doc_path = root / rel_doc
         if doc_path.is_file() and legacy_pacing.search(doc_path.read_text(encoding="utf-8")):
             errors.append(f"{rel_doc}: 仍含旧版单轮节奏措辞“1–3 道形成性自测”，请改为与 references/core/lesson-delivery.md 一致的自适应两轮/单轮规则")
+    if web_chat_prompt.is_file():
+        web_lines = web_chat_prompt.read_text(encoding="utf-8").splitlines()
+        prompt_start = next((i for i, line in enumerate(web_lines) if line.strip() == "## 可直接复制的提示词"), None)
+        if prompt_start is None:
+            errors.append("docs/web-chat-prompt.md: 缺少“## 可直接复制的提示词”章节")
+        else:
+            prompt_end = next(
+                (i for i, line in enumerate(web_lines[prompt_start + 1:], prompt_start + 1) if line.startswith("## ")),
+                len(web_lines),
+            )
+            prompt_section = web_lines[prompt_start:prompt_end]
+            prompt_fences = [i for i, line in enumerate(prompt_section) if line.strip().startswith("```")]
+            if len(prompt_fences) < 2:
+                errors.append("docs/web-chat-prompt.md: “## 可直接复制的提示词”章节中未找到代码块包裹的可复制提示词")
+            else:
+                prompt_body = "\n".join(prompt_section[prompt_fences[0] + 1:prompt_fences[1]]).strip()
+                if not prompt_body:
+                    errors.append("docs/web-chat-prompt.md: 可复制提示词代码块为空")
+                else:
+                    missing_markers = [m for m in ("【学习进度存档】", "【存档结束】") if m not in prompt_body]
+                    if missing_markers:
+                        errors.append(
+                            f"docs/web-chat-prompt.md: 可复制提示词缺少跨窗口存档标记（{'、'.join(missing_markers)}）"
+                        )
+                    missing_web_pedagogy = [kw for kw in ("边界", "反例", "简化", "误区") if kw not in prompt_body]
+                    if missing_web_pedagogy:
+                        errors.append(
+                            f"docs/web-chat-prompt.md: 可复制提示词缺少教学设计关键词（{'、'.join(missing_web_pedagogy)}）"
+                        )
+                    local_only_tokens = (
+                        "init_domain.sh",
+                        "next_step.py",
+                        "validate_structure.py",
+                        "validate_skill.py",
+                        "./learning/",
+                    )
+                    leaked = [tok for tok in local_only_tokens if tok in prompt_body]
+                    if leaked:
+                        errors.append(
+                            f"docs/web-chat-prompt.md: 可复制提示词中包含本地 Agent 专用脚本或目录指令（{'、'.join(leaked)}），网页对话版提示词应保持纯对话协议"
+                        )
     profile_tpl = root / "templates/domain-profile.md"
     if profile_tpl.is_file() and "original_goal:" not in profile_tpl.read_text(encoding="utf-8"):
         errors.append("templates/domain-profile.md: 缺少 original_goal 字段（用于冻结保存用户原始目标、防止复盘漂移）")

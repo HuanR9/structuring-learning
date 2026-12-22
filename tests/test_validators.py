@@ -238,6 +238,29 @@ review_stage: 2
             self.assertEqual(r_stale.returncode, 1, r_stale.stdout + r_stale.stderr)
             self.assertIn("版本日期未更新为目标发布日", r_stale.stdout)
 
+    def test_validate_skill_guards_web_chat_prompt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_root = Path(tmp) / "repo"
+            shutil.copytree(REPO_ROOT, copy_root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            web_doc = copy_root / "docs/web-chat-prompt.md"
+
+            # 1) Leaking local-agent-only script inside copyable prompt block must fail
+            orig_web = web_doc.read_text(encoding="utf-8")
+            web_doc.write_text(
+                orig_web.replace("【存档结束】", "请先运行 scripts/next_step.py\n【存档结束】", 1),
+                encoding="utf-8",
+            )
+            r_leak = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root)
+            self.assertEqual(r_leak.returncode, 1, r_leak.stdout + r_leak.stderr)
+            self.assertIn("可复制提示词中包含本地 Agent 专用脚本或目录指令", r_leak.stdout)
+            self.assertIn("next_step.py", r_leak.stdout)
+
+            # 2) Removing docs/web-chat-prompt.md must fail
+            web_doc.unlink()
+            r_missing = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root)
+            self.assertEqual(r_missing.returncode, 1, r_missing.stdout + r_missing.stderr)
+            self.assertIn("缺少 docs/web-chat-prompt.md", r_missing.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
