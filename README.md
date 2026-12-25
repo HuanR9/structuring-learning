@@ -68,8 +68,9 @@ structuring-learning/
 │       └── excel.md                #   软件学习试点
 ├── docs/
 │   ├── web-chat-prompt.md          # 网页对话版轻量提示词（ChatGPT/Claude/Gemini/豆包直接复制使用）
-│   └── evals/                      # 静态路由验收案例
-│       └── role-routing.md
+│   └── evals/                      # 路由与跨窗口续学验收案例
+│       ├── role-routing.md
+│       └── web-chat-resume.md
 ├── templates/                      # 产出物模板（档案/调研记录/知识地图/路径/模块笔记/复盘日志）
 ├── scripts/
 │   ├── init_domain.sh              # 初始化一个学习领域目录骨架
@@ -111,7 +112,7 @@ Skill 会先建立适合目标的学习路径，再按一课一课的节奏讲�
 如果不想配置本地 Agent，只想在 ChatGPT、Claude、Gemini、豆包等网页版快速试用单线学习，可以直接复制 [docs/web-chat-prompt.md](docs/web-chat-prompt.md) 中的轻量提示词：
 
 - **保留核心教学法**：单轮最多 3 问的目标锚定、原文冻结目标、能力裁剪、常规与边界/反例对照、自适应分轮练习、诱人误区自测，以及按实际当天日期起算的间隔复习
-- **跨窗口续学**：每次定路线、学完一轮或复习后自动生成紧凑的「学习进度存档块」，换新窗口粘贴即可无缝续学
+- **跨窗口续学**：存档块保留路线、当前课次光标和未完成任务原文；换窗口后先核对到期复习，再接续原任务，缺少关键状态时只补问必要信息
 - **进阶玩法**：在支持知识库的 ChatGPT Projects、Claude Projects、Gemini Gems 中，可额外上传 1 份对应领域/软件文件（如 `references/domains/ops/dba.md` 或 `references/software/excel.md`）增强专业骨架
 - **定位边界**：网页版适合零配置体验与单线学习；需要多课程 Obsidian Markdown 落盘、38 个领域模块按需加载以及 `scripts/next_step.py` 确定性排期与结构校验时，请使用本地 Agent 完整版
 
@@ -125,7 +126,7 @@ Skill 会先建立适合目标的学习路径，再按一课一课的节奏讲�
 
 ## 版本
 
-当前版本 **v2026.12.22**
+当前版本 **v2026.12.25**
 
 `validate_skill.py` 的掌握证据检查基于叶子节点文本特征，只能发现明显缺项；通过不代表证据具体、充分或已获领域专家确认。
 

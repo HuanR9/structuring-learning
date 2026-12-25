@@ -277,11 +277,43 @@ def main() -> int:
                         errors.append(
                             f"docs/web-chat-prompt.md: 可复制提示词缺少跨窗口存档标记（{'、'.join(missing_markers)}）"
                         )
+                    required_snapshot_fields = (
+                        "- 当前课次光标与环节：",
+                        "- 当前未完成任务原文：",
+                        "- 最近练习证据与反馈：",
+                    )
+                    missing_snapshot_fields = [field for field in required_snapshot_fields if field not in prompt_body]
+                    if missing_snapshot_fields:
+                        errors.append(
+                            "docs/web-chat-prompt.md: 存档模板缺少续学所需字段（"
+                            + "、".join(field.replace("- ", "").rstrip("：") for field in missing_snapshot_fields)
+                            + "）"
+                        )
                     missing_web_pedagogy = [kw for kw in ("边界", "反例", "简化", "误区") if kw not in prompt_body]
                     if missing_web_pedagogy:
                         errors.append(
                             f"docs/web-chat-prompt.md: 可复制提示词缺少教学设计关键词（{'、'.join(missing_web_pedagogy)}）"
                         )
+                    review_doc_path = root / "references/core/review.md"
+                    if review_doc_path.is_file():
+                        review_text_for_schedule = review_doc_path.read_text(encoding="utf-8")
+                        canonical_intervals = [
+                            (int(stage), int(days))
+                            for stage, days in re.findall(
+                                r"^\|\s*(\d+)\s*\|\s*(\d+)\s*天\s*\|$",
+                                review_text_for_schedule,
+                                re.M,
+                            )
+                        ]
+                        web_intervals = [
+                            (int(stage), int(days))
+                            for stage, days in re.findall(r"R(\d+)\s*\+\s*(\d+)\s*天", prompt_body)
+                        ]
+                        if canonical_intervals and web_intervals != canonical_intervals:
+                            errors.append(
+                                "docs/web-chat-prompt.md: 复习轮次/间隔与 references/core/review.md 不一致；"
+                                f"完整版={canonical_intervals}，网页版={web_intervals}"
+                            )
                     local_only_tokens = (
                         "init_domain.sh",
                         "next_step.py",

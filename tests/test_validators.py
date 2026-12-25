@@ -244,8 +244,22 @@ review_stage: 2
             shutil.copytree(REPO_ROOT, copy_root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
             web_doc = copy_root / "docs/web-chat-prompt.md"
 
-            # 1) Leaking local-agent-only script inside copyable prompt block must fail
             orig_web = web_doc.read_text(encoding="utf-8")
+
+            # 1) Review intervals must stay aligned with the canonical review schedule
+            web_doc.write_text(orig_web.replace("R4 +14 天", "R4 +30 天", 1), encoding="utf-8")
+            r_interval = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root)
+            self.assertEqual(r_interval.returncode, 1, r_interval.stdout + r_interval.stderr)
+            self.assertIn("复习轮次/间隔与 references/core/review.md 不一致", r_interval.stdout)
+
+            # 2) A pending lesson task must be preserved in the resume snapshot template
+            web_doc.write_text(orig_web.replace("- 当前未完成任务原文：", ""), encoding="utf-8")
+            r_snapshot = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root)
+            self.assertEqual(r_snapshot.returncode, 1, r_snapshot.stdout + r_snapshot.stderr)
+            self.assertIn("存档模板缺少续学所需字段", r_snapshot.stdout)
+            self.assertIn("当前未完成任务原文", r_snapshot.stdout)
+
+            # 3) Leaking local-agent-only script inside copyable prompt block must fail
             web_doc.write_text(
                 orig_web.replace("【存档结束】", "请先运行 scripts/next_step.py\n【存档结束】", 1),
                 encoding="utf-8",
@@ -255,7 +269,7 @@ review_stage: 2
             self.assertIn("可复制提示词中包含本地 Agent 专用脚本或目录指令", r_leak.stdout)
             self.assertIn("next_step.py", r_leak.stdout)
 
-            # 2) Removing docs/web-chat-prompt.md must fail
+            # 4) Removing docs/web-chat-prompt.md must fail
             web_doc.unlink()
             r_missing = self.run_cmd(copy_root / "scripts/validate_skill.py", copy_root)
             self.assertEqual(r_missing.returncode, 1, r_missing.stdout + r_missing.stderr)
